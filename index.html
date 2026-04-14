@@ -3,127 +3,231 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>K-Pop Stage Multimedia — Final</title>
-    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <title>K-Universe | Interactive Media Experience</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&family=Bebas+Neue&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg: #0a0a0f;
-            --surface: #13131a;
             --accent: #c9a8ff;
-            --accent2: #ff8fd8;
-            --text: #f0eeff;
-            --muted: #7a7a9a;
-            --border: rgba(201,168,255,0.15);
+            --pink: #ff8fd8;
+            --glass: rgba(255, 255, 255, 0.08);
+            --border: rgba(255, 255, 255, 0.15);
         }
+
         * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); padding: 20px; }
-        .container { max-width: 850px; margin: 0 auto; }
         
-        header { text-align: center; padding: 40px; background: var(--surface); border-radius: 20px; border: 1px solid var(--border); margin-bottom: 30px; }
-        
-        /* Perbaikan: Menambahkan background-clip standar agar tidak error di VS Code */
+        /* BACKGROUND HIDUP */
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background: linear-gradient(-45deg, #050508, #1a1a2e, #0f0c29, #050508);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: white; 
+            padding: 40px 20px;
+            min-height: 100vh;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .container { max-width: 900px; margin: 0 auto; }
+
         header h1 { 
             font-family: 'Bebas Neue'; 
-            font-size: 55px; 
-            letter-spacing: 4px; 
-            background: linear-gradient(135deg, var(--accent), var(--accent2)); 
-            -webkit-background-clip: text; 
-            background-clip: text; 
-            -webkit-text-fill-color: transparent; 
+            font-size: 80px; text-align: center; margin-bottom: 50px;
+            letter-spacing: 8px; 
+            background: linear-gradient(to right, #fff, var(--accent), var(--pink));
+            -webkit-background-clip: text;
+            background-clip: text; /* Fix warning VS Code */
+            -webkit-text-fill-color: transparent;
         }
 
-        .card { background: var(--surface); padding: 25px; border-radius: 15px; border: 1px solid var(--border); margin-bottom: 25px; }
-        .track-item { padding: 12px; margin: 8px 0; cursor: pointer; border-radius: 10px; transition: 0.3s; background: rgba(255,255,255,0.02); display: flex; justify-content: space-between; align-items: center; border: 1px solid transparent; }
-        .track-item:hover { background: rgba(201,168,255,0.08); transform: translateX(5px); border-color: var(--border); }
-        
-        #video-display { width: 100%; aspect-ratio: 16/9; background: #000; border-radius: 15px; margin-bottom: 20px; overflow: hidden; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border); }
-        
-        .video-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
-        .v-card { background: var(--surface); padding: 10px; border-radius: 12px; border: 1px solid var(--border); cursor: pointer; transition: 0.3s; text-align: center; }
-        .v-card img { width: 100%; aspect-ratio: 16/9; object-fit: cover; border-radius: 8px; margin-bottom: 10px; background: #222; }
-        .v-card:hover { border-color: var(--accent2); transform: translateY(-5px); }
-        .v-card p { font-size: 13px; font-weight: bold; }
+        .section-title { 
+            font-family: 'Bebas Neue'; font-size: 32px; margin-bottom: 25px; 
+            display: flex; align-items: center; gap: 15px;
+        }
 
-        /* Style untuk Pesan Error/Notifikasi */
-        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 1000; align-items: center; justify-content: center; }
-        .modal.show { display: flex; }
-        .modal-box { background: white; color: black; padding: 30px; border-radius: 20px; text-align: center; width: 320px; }
-        .btn-play { margin-top: 20px; padding: 12px 35px; background: #0a0a0f; color: white; border: none; border-radius: 10px; cursor: pointer; font-weight: bold; width: 100%; }
+        .section-title::after { content: ""; height: 2px; flex: 1; background: linear-gradient(to right, var(--accent), transparent); }
+
+        .glass-card { 
+            background: var(--glass); backdrop-filter: blur(20px); 
+            border: 1px solid var(--border); border-radius: 30px; 
+            padding: 30px; margin-bottom: 50px; perspective: 1000px;
+        }
+
+        /* --- GALLERY GRID (6 ITEMS) --- */
+        .gallery-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; }
+        
+        .gallery-item { 
+            border-radius: 20px; overflow: hidden; border: 1px solid var(--border);
+            transition: transform 0.1s ease-out; transform-style: preserve-3d; cursor: pointer;
+        }
+        
+        .gallery-item img { width: 100%; aspect-ratio: 1/1; object-fit: cover; display: block; pointer-events: none; }
+
+        /* --- MODAL LIGHTBOX --- */
+        .modal {
+            display: none; position: fixed; z-index: 999; top: 0; left: 0;
+            width: 100%; height: 100%; background: rgba(0,0,0,0.9);
+            justify-content: center; align-items: center; backdrop-filter: blur(10px);
+        }
+        .modal-content { max-width: 85%; max-height: 85%; border-radius: 20px; border: 2px solid var(--accent); }
+        .close-modal { position: absolute; top: 30px; right: 40px; font-size: 40px; cursor: pointer; color: white; }
+
+        /* --- AUDIO PLAYER --- */
+        .audio-player-container {
+            display: flex; align-items: center; gap: 25px;
+            background: rgba(0,0,0,0.3); padding: 25px;
+            border-radius: 25px; margin-bottom: 25px; border: 1px solid var(--border);
+        }
+        .audio-thumbnail { width: 110px; height: 110px; border-radius: 20px; object-fit: cover; border: 2px solid var(--accent); }
+        audio { width: 100%; filter: invert(1) hue-rotate(180deg); margin-top: 10px; }
+        
+        .btn-play {
+            background: rgba(255,255,255,0.05); padding: 12px; border-radius: 12px;
+            text-align: center; cursor: pointer; border: 1px solid var(--border); transition: 0.3s;
+        }
+        .btn-play:hover { background: var(--accent); color: #000; font-weight: bold; }
+
+        /* --- VIDEO LIST --- */
+        #video-screen { width: 100%; aspect-ratio: 16/9; background: #000; border-radius: 25px; margin-bottom: 25px; overflow: hidden; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; }
+        .video-item { display: flex; align-items: center; gap: 15px; padding: 15px; background: rgba(255,255,255,0.03); border-radius: 20px; cursor: pointer; transition: 0.3s; margin-bottom: 12px; }
+        .video-item:hover { background: rgba(201, 168, 255, 0.1); transform: translateX(10px); }
+        .video-thumb-mini { width: 120px; aspect-ratio: 16/9; border-radius: 12px; object-fit: cover; }
+
+        footer { text-align: center; padding: 40px; color: rgba(255,255,255,0.3); font-size: 12px; }
     </style>
 </head>
 <body>
 
+<div id="imageModal" class="modal">
+    <span class="close-modal" onclick="closeModal()">&times;</span>
+    <img class="modal-content" id="fullImg">
+</div>
+
 <div class="container">
-    <header>
-        <h1>K-Pop Stage</h1>
-    </header>
+    <header><h1>K-UNIVERSE</h1></header>
 
-    <div class="card">
-        <h3>🎵 Audio Player</h3>
-        <p id="audio-status" style="font-size: 12px; color: var(--muted); margin-bottom: 10px;">Pilih lagu untuk memutar</p>
-        <audio id="player-audio" controls style="width: 100%;"></audio>
-        
-        <div style="margin-top: 20px;">
-            <div class="track-item" onclick="playMedia('audio', 0)">IU — eight (Prod. SUGA)</div>
-            <div class="track-item" onclick="playMedia('audio', 1)">ROSÉ — toxic till the end</div>
-            <div class="track-item" onclick="playMedia('audio', 2)">LeeHi — ONLY</div>
-        </div>
-    </div>
-
-    <div class="card">
-        <h3>🎬 Music Video</h3>
-        <div id="video-display">
-            <p style="color: var(--muted)">Pilih video di bawah</p>
-        </div>
-
-        <div class="video-grid">
-            <div class="v-card" onclick="playMedia('video', 0)">
+    <h2 class="section-title">Visual Gallery</h2>
+    <div class="glass-card">
+        <div class="gallery-grid">
+            <div class="gallery-item" onclick="openLightbox('assets/gambar/iuu.jpg', 'IU Visual')" onmousemove="tilt(event, this)" onmouseleave="resetTilt(this)">
                 <img src="assets/gambar/iuu.jpg">
-                <p>Love wins all</p>
             </div>
-            <div class="v-card" onclick="playMedia('video', 1)">
+            <div class="gallery-item" onclick="openLightbox('assets/gambar/dr.jpg', 'NCT Dream')" onmousemove="tilt(event, this)" onmouseleave="resetTilt(this)">
                 <img src="assets/gambar/dr.jpg">
-                <p>Hello Future</p>
             </div>
-            <div class="v-card" onclick="playMedia('video', 2)">
+            <div class="gallery-item" onclick="openLightbox('assets/gambar/bgt.jpg', 'BTS Connection')" onmousemove="tilt(event, this)" onmouseleave="resetTilt(this)">
                 <img src="assets/gambar/bgt.jpg">
-                <p>BTS - SWIM</p>
+            </div>
+            <div class="gallery-item" onclick="openLightbox('assets/gambar/eight album cover.jpg', 'Eight Cover')" onmousemove="tilt(event, this)" onmouseleave="resetTilt(this)">
+                <img src="assets/gambar/eight album cover.jpg">
+            </div>
+            <div class="gallery-item" onclick="openLightbox('assets/gambar/leehi.jpg', 'LeeHi ONLY')" onmousemove="tilt(event, this)" onmouseleave="resetTilt(this)">
+                <img src="assets/gambar/leehi.jpg">
+            </div>
+            <div class="gallery-item" onclick="openLightbox('assets/gambar/toxic till the end.jpg', 'ROSÉ Toxic')" onmousemove="tilt(event, this)" onmouseleave="resetTilt(this)">
+                <img src="assets/gambar/toxic till the end.jpg">
             </div>
         </div>
     </div>
+
+    <h2 class="section-title">Audio Experience</h2>
+    <div class="glass-card">
+        <div class="audio-player-container">
+            <img src="assets/gambar/eight album cover.jpg" id="audio-thumb" class="audio-thumbnail">
+            <div style="flex:1">
+                <h4 id="audio-title">eight</h4>
+                <p id="audio-artist" style="color:var(--accent)">IU (Prod. SUGA)</p>
+                <audio id="audio-main" controls></audio>
+            </div>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;">
+            <div class="btn-play" onclick="playAudio(0)">🎵 eight</div>
+            <div class="btn-play" onclick="playAudio(1)">🎵 Toxic</div>
+            <div class="btn-play" onclick="playAudio(2)">🎵 ONLY</div>
+        </div>
+    </div>
+
+    <h2 class="section-title">Video Playlist</h2>
+    <div class="glass-card">
+        <div id="video-screen"><p style="color:#555">Pilih video untuk memutar</p></div>
+        <div class="video-compilation">
+            <div class="video-item" onclick="playVideo(0)">
+                <img src="assets/gambar/iuu.jpg" class="video-thumb-mini">
+                <div class="video-details"><h4>IU - Love wins all</h4><p>Official MV</p></div>
+            </div>
+            <div class="video-item" onclick="playVideo(1)">
+                <img src="assets/gambar/dr.jpg" class="video-thumb-mini">
+                <div class="video-details"><h4>NCT DREAM - Hello Future</h4><p>Official MV</p></div>
+            </div>
+            <div class="video-item" onclick="playVideo(2)">
+                <img src="assets/gambar/bgt.jpg" class="video-thumb-mini">
+                <div class="video-details"><h4>BTS - SWIM (Official)</h4><p>Performance Video</p></div>
+            </div>
+        </div>
+    </div>
+
+    <footer>Created for Academic Project &copy; 2026</footer>
 </div>
 
 <script>
-    // Sinkronisasi Data dengan Struktur Folder Terbaru
+    // DATA
     const audioData = [
-        { name: "eight", file: "assets/audio/iuuuuuu.mp3" }, 
-        { name: "toxic till the end", file: "assets/audio/ROSÉ - toxic till the end (OFFICIAL MUSIC VIDEO).mp3" },
-        { name: "ONLY", file: "assets/audio/이하이 (LeeHi) - ONLY Official MV (ENG CHN).mp3" }
-    ];
-//
-    const videoData = [
-        { name: "Love wins all", file: "assets/video/IU 'Love wins all' MV.mp4" },
-        { name: "Hello Future", file: "assets/video/NCT DREAM 엔시티 드림 'Hello Future' MV.mp4" },
-        { name: "SWIM Official MV", file: "assets/video/BTS SWIM Official MV.mp4" }
+        { t: "eight", a: "IU (Prod. SUGA)", c: "assets/gambar/eight album cover.jpg", f: "assets/audio/iuuuuuu.mp3" },
+        { t: "Toxic Till The End", a: "ROSÉ", c: "assets/gambar/toxic till the end.jpg", f: "assets/audio/ROSÉ - toxic till the end (OFFICIAL MUSIC VIDEO).mp3" },
+        { t: "ONLY", a: "LeeHi", c: "assets/gambar/leehi.jpg", f: "assets/audio/이하이 (LeeHi) - ONLY Official MV (ENG CHN).mp3" }
     ];
 
-    function playMedia(type, index) {
-        if (type === 'audio') {
-            const a = document.getElementById('player-audio');
-            const status = document.getElementById('audio-status');
-            a.src = audioData[index].file;
-            status.innerText = "Memutar: " + audioData[index].name;
-            a.play().catch(err => {
-                alert("Error: File audio tidak ditemukan. Cek folder assets/audio kamu!");
-            });
-        } else {
-            const v = document.getElementById('video-display');
-            v.innerHTML = `
-                <video controls autoplay style="width:100%; height:100%;">
-                    <source src="${videoData[index].file}" type="video/mp4">
-                    Browser kamu tidak mendukung tag video.
-                </video>`;
-        }
+    const videoData = [
+        { n: "IU - Love wins all", f: "assets/video/IU 'Love wins all' MV.mp4" },
+        { n: "NCT DREAM - Hello Future", f: "assets/video/NCT DREAM 엔시티 드림 'Hello Future' MV.mp4" },
+        { n: "BTS - SWIM Official MV", f: "assets/video/BTS SWIM Official MV.mp4" }
+    ];
+
+    const audioPlayer = document.getElementById('audio-main');
+
+    // LIGHTBOX & ALERT
+    function openLightbox(src, title) {
+        document.getElementById('imageModal').style.display = "flex";
+        document.getElementById('fullImg').src = src;
+        setTimeout(() => {
+            alert("Membuka Galeri K-Universe: " + title);
+        }, 100);
+    }
+
+    function closeModal() { document.getElementById('imageModal').style.display = "none"; }
+
+    // TILT EFFECT
+    function tilt(e, el) {
+        const rect = el.getBoundingClientRect();
+        const rotateX = (e.clientY - rect.top - rect.height/2) / 10;
+        const rotateY = (rect.width/2 - (e.clientX - rect.left)) / 10;
+        el.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.05)`;
+    }
+    function resetTilt(el) { el.style.transform = `rotateX(0deg) rotateY(0deg) scale(1)`; }
+
+    // MULTIMEDIA SINKRONISASI
+    function playAudio(i) {
+        const v = document.getElementById('video-screen').querySelector('video');
+        if (v) v.pause();
+        const d = audioData[i];
+        alert("Okey, memutar audio: " + d.t);
+        document.getElementById('audio-thumb').src = d.c;
+        document.getElementById('audio-title').innerText = d.t;
+        document.getElementById('audio-artist').innerText = d.a;
+        audioPlayer.src = d.f;
+        audioPlayer.play();
+    }
+
+    function playVideo(i) {
+        audioPlayer.pause();
+        const d = videoData[i];
+        alert("Okey, memutar video: " + d.n);
+        document.getElementById('video-screen').innerHTML = `<video id="active-video" controls autoplay style="width:100%; height:100%;"><source src="${d.f}" type="video/mp4"></video>`;
+        document.getElementById('active-video').onplay = () => audioPlayer.pause();
     }
 </script>
 
